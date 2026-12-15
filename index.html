@@ -12,30 +12,23 @@
     background: linear-gradient(160deg, #0f3d2e 0%, #145a41 50%, #8b1e2d 100%);
     color: #1d1d1d; padding: 20px;
   }
-  .card {
-    background: #fffaf3; border-radius: 20px; padding: 32px 26px; width: 100%; max-width: 400px;
-    box-shadow: 0 20px 50px rgba(0,0,0,.35); text-align: center;
-  }
+  .card { background: #fffaf3; border-radius: 20px; padding: 32px 26px; width: 100%; max-width: 400px;
+    box-shadow: 0 20px 50px rgba(0,0,0,.35); text-align: center; }
   h1 { margin: 0 0 6px; font-size: 1.8rem; color: #8b1e2d; }
-  p.sub { margin: 0 0 24px; color: #555; }
-  input {
-    width: 100%; padding: 14px; font-size: 1.4rem; text-align: center; letter-spacing: 4px;
-    text-transform: uppercase; border: 2px solid #ddd; border-radius: 12px; outline: none;
-    font-family: ui-monospace, monospace;
-  }
+  p.sub { margin: 0 0 20px; color: #555; }
+  .nombres { display: grid; gap: 10px; }
+  .nombres button { background: #fff; color: #145a41; border: 2px solid #145a41; margin: 0; }
+  .nombres button:hover { background: #e6f2ec; }
+  input { width: 100%; padding: 14px; font-size: 1.3rem; text-align: center; border: 2px solid #ddd;
+    border-radius: 12px; outline: none; font-family: ui-monospace, monospace; }
   input:focus { border-color: #145a41; }
-  button {
-    margin-top: 14px; width: 100%; padding: 14px; font-size: 1.1rem; font-weight: 600;
-    background: #145a41; color: #fff; border: 0; border-radius: 12px; cursor: pointer;
-  }
+  button { margin-top: 12px; width: 100%; padding: 14px; font-size: 1.1rem; font-weight: 600;
+    background: #145a41; color: #fff; border: 0; border-radius: 12px; cursor: pointer; }
+  button.link { background: none; color: #777; font-weight: 400; font-size: .95rem; }
   button:disabled { opacity: .6; cursor: wait; }
-  .error { color: #b3261e; margin-top: 14px; min-height: 1.2em; }
-  .resultado { display: none; }
-  .resultado .hola { font-size: 1.1rem; color: #555; margin-bottom: 8px; }
-  .resultado .nombre {
-    font-size: 2.2rem; font-weight: 800; color: #8b1e2d; margin: 14px 0 20px;
-    animation: pop .6s ease-out;
-  }
+  .error { color: #b3261e; margin-top: 12px; min-height: 1.2em; }
+  .paso { display: none; }
+  .nombre { font-size: 2.4rem; font-weight: 800; color: #8b1e2d; margin: 14px 0 20px; animation: pop .6s ease-out; }
   .regalo { font-size: 3.5rem; }
   .nota { font-size: .9rem; color: #777; }
   @keyframes pop { 0% { transform: scale(.3); opacity: 0; } 70% { transform: scale(1.1); } 100% { transform: scale(1); opacity: 1; } }
@@ -43,68 +36,71 @@
 </head>
 <body>
 <div class="card">
-  <div id="form">
+  <div class="paso" id="p1" style="display:block">
     <div class="regalo">🎁</div>
     <h1>Amigo Invisible</h1>
-    <p class="sub">Ingresá tu código para saber a quién le regalás</p>
-    <input id="codigo" maxlength="10" autocomplete="off" placeholder="XXXXXX">
+    <p class="sub">¿Quién sos?</p>
+    <div class="nombres" id="nombres"></div>
+  </div>
+
+  <div class="paso" id="p2">
+    <div class="regalo">🔑</div>
+    <h1 id="hola"></h1>
+    <p class="sub">Escribí tu código</p>
+    <input id="codigo" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
     <button id="btn">Ver mi amigo invisible</button>
     <div class="error" id="error"></div>
+    <button class="link" id="atras">← No soy yo</button>
   </div>
-  <div class="resultado" id="resultado">
+
+  <div class="paso" id="p3">
     <div class="regalo">🎄</div>
-    <div class="hola" id="hola"></div>
     <div>Te toca regalarle a:</div>
-    <div class="nombre" id="nombre"></div>
+    <div class="nombre" id="resultado"></div>
     <p class="nota">🤫 ¡No se lo cuentes a nadie!</p>
-    <button id="volver">Salir</button>
+    <button id="salir">Salir</button>
   </div>
 </div>
 
-<script src="datos.js"></script>
 <script>
+// El sorteo va cifrado: cada resultado solo se abre con el código de esa persona.
+const DATOS = {"sal":"cKswpS0dAhv05ROLBEGl9g==","iteraciones":300000,"personas":[{"nombre":"Ezequiel","iv":"k2thQFG3FlgvHkPB","ct":"JpOA2BNWcdVL4M9BSNpHENQF"},{"nombre":"Lu","iv":"WKcsUptWtkm8XzCM","ct":"WQ7YkUIhs/dnBUVXqjRv/EGZn7gzhg=="},{"nombre":"Elio","iv":"VqzJzclvHQHAxykC","ct":"HbsyYedPI9yVLy133+4CnpCVDv0ZBhWT"},{"nombre":"Sharon","iv":"cjZDZ2LXVqbsw8S2","ct":"OUYEA58ZXLWz6Fg8e7pvvrt7xwQ="},{"nombre":"Bacher","iv":"Iko+Q5oUTtV9o2ee","ct":"ZnZkDRPY/Y6G8C4tPqRJpTpWWFz5KA=="}]};
+
 const enc = new TextEncoder(), dec = new TextDecoder();
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
-
-async function revelar(codigo) {
-  const D = window.DATOS;
-  const id = hex(await crypto.subtle.digest("SHA-256", enc.encode(D.sal + ":" + codigo))).slice(0, 20);
-  const e = D.entradas[id];
-  if (!e) return null;
-  const base = await crypto.subtle.importKey("raw", enc.encode(codigo), "PBKDF2", false, ["deriveKey"]);
-  const clave = await crypto.subtle.deriveKey(
-    { name: "PBKDF2", salt: b64(D.sal), iterations: D.iteraciones, hash: "SHA-256" },
-    base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
-  const plano = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(e.iv) }, clave, b64(e.ct));
-  return JSON.parse(dec.decode(plano));
-}
-
 const $ = id => document.getElementById(id);
-async function enviar() {
-  const codigo = $("codigo").value.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
-  $("error").textContent = "";
+let elegido = null;
+
+function mostrar(p) { ["p1", "p2", "p3"].forEach(x => $(x).style.display = x === p ? "block" : "none"); }
+
+DATOS.personas.forEach(p => {
+  const b = document.createElement("button");
+  b.textContent = p.nombre;
+  b.onclick = () => { elegido = p; $("hola").textContent = "¡Hola " + p.nombre + "!";
+    $("codigo").value = ""; $("error").textContent = ""; mostrar("p2"); $("codigo").focus(); };
+  $("nombres").appendChild(b);
+});
+
+async function abrir() {
+  const codigo = $("codigo").value.trim();
   if (!codigo) return;
-  if (!window.DATOS) { $("error").textContent = "Todavía no se hizo el sorteo."; return; }
-  $("btn").disabled = true;
+  $("btn").disabled = true; $("error").textContent = "";
   try {
-    const r = await revelar(codigo);
-    if (!r) { $("error").textContent = "Código incorrecto. Revisalo y probá de nuevo."; return; }
-    $("hola").textContent = "¡Hola " + r.de + "!";
-    $("nombre").textContent = r.para;
-    $("form").style.display = "none";
-    $("resultado").style.display = "block";
-  } catch (err) {
-    $("error").textContent = "Código incorrecto. Revisalo y probá de nuevo.";
-  } finally {
-    $("btn").disabled = false;
-  }
+    const base = await crypto.subtle.importKey("raw", enc.encode(elegido.nombre + "|" + codigo), "PBKDF2", false, ["deriveKey"]);
+    const clave = await crypto.subtle.deriveKey(
+      { name: "PBKDF2", salt: b64(DATOS.sal), iterations: DATOS.iteraciones, hash: "SHA-256" },
+      base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    const plano = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(elegido.iv) }, clave, b64(elegido.ct));
+    $("resultado").textContent = dec.decode(plano);
+    mostrar("p3");
+  } catch (e) {
+    $("error").textContent = "Código incorrecto. Probá de nuevo.";
+  } finally { $("btn").disabled = false; }
 }
-$("btn").onclick = enviar;
-$("codigo").addEventListener("keydown", e => { if (e.key === "Enter") enviar(); });
-$("volver").onclick = () => {
-  $("codigo").value = ""; $("resultado").style.display = "none"; $("form").style.display = "block";
-};
+$("btn").onclick = abrir;
+$("codigo").addEventListener("keydown", e => { if (e.key === "Enter") abrir(); });
+$("atras").onclick = () => mostrar("p1");
+$("salir").onclick = () => mostrar("p1");
 </script>
 </body>
 </html>
